@@ -1,0 +1,79 @@
+#include <Arduino.h>
+#include <Wire.h>
+#include <Adafruit_BME280.h>
+#include "sensesp/sensors/sensor.h"
+#include "sensesp/sensesp_app.h"
+#include <sensesp/sensors/bme280.h>
+#include <sensesp/signalk/signalk_output.h>
+#include <sensesp/system/debug.h>
+#include <sensesp/transports/nmea2000_sender.h>
+#include <sensesp_nmea2000/nmea2000_app.h>
+#include <sensesp_nmea2000/pgns/PGN130310_env_params.h>
+#include <sensesp_nmea2000/pgns/PGN130311_env_params.h>
+
+// BME280 configuration
+#define BME280_I2C_ADDRESS 0x76 // check your module (could be 0x77)
+Adafruit_BME280 bme;
+
+sensesp::SensESPApp* sensesp_app;
+sensesp_nmea2000::NMEA2000App* nmea2000_app;
+
+// Timer settings
+const unsigned long READ_INTERVAL_MS = 60000; // 1 minute
+unsigned long lastReadTime = 0;
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin();
+
+  // Initialize BME280 sensor
+  if (!bme.begin(BME280_I2C_ADDRESS)) {
+    Serial.println("Could not find BME280 sensor!");
+    while (1);
+  }
+  Serial.println("BME280 sensor found.");
+
+  // Initialize SenseESP and NMEA2000 layer
+  sensesp_app = new sensesp::SensESPApp();
+  nmea2000_app = new sensesp_nmea2000::NMEA2000App();
+
+  sensesp_app->setup();
+}
+
+void loop() {
+  sensesp_app->loop();
+
+  unsigned long now = millis();
+  if (now - lastReadTime >= READ_INTERVAL_MS) {
+    lastReadTime = now;
+
+    // Read BME280 sensor
+    float temp_C = bme.readTemperature();
+    float humidity = bme.readHumidity();
+    float pressure_hPa = bme.readPressure() / 100.0;
+
+    // Send Temperature & Humidity (PGN 130310)
+    auto env_msg_130310 = new sensesp_nmea2000::PGN130310_EnvParams();
+    env_msg_130310->sid = 0;
+    env_msg_130310->temperature = temp_C + 273.15; // K, per NMEA2000 spec
+    env_msg_130310->humidity = humidity; // %
+    env_msg_130310->env_parameter_type = 0; // 0 = inside temperature/humidity
+    nmea2000_app->send_pgn(env_msg_130310);
+
+    // Send Pressure (PGN 130311)
+    auto env_msg_130311 = new sensesp_nmea2000::PGN130311_EnvParams();
+    env_msg_130311->sid = 0;
+    env_msg_130311->atmospheric_pressure = pressure_hPa * 100; // Pa
+    env_msg_130311->env_parameter_type = 0; // 0 = inside/cockpit
+    nmea2000_app->send_pgn(env_msg_130311);
+
+    // Debug Message
+    Serial.print("NMEA2000 sent. Temp: ");
+    Serial.print(temp_C);
+    Serial.print(" C, Hum: ");
+    Serial.print(humidity);
+    Serial.print(" %, Press: ");
+    Serial.print(pressure_hPa);
+    Serial.println(" hPa");
+  }
+}
