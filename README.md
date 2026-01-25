@@ -7,11 +7,11 @@ SV Après is a 1996 Hunter 336 Captained and Maintained by Jason and usually sai
 Watch the Video: https://youtu.be/3QQEC5d9Hj4
  
 Here are links to the products I used - most are Amazon affiliate links, which means I get a little commission and it cost you nothing
- • Firebeetle 2 ESP32-E - https://www.dfrobot.com/product-2231.html
- • Buck converter - https://amzn.to/4p2BexV
- • Waveshare BME280 environmental sensor - https://amzn.to/3QGxQcd
- • ElectroCookie Prototype PCB Solderable Breadboard - https://amzn.to/49gtHXi
- • Waveshare SN65HVD230 CAN Board - https://amzn.to/4oUsmKr
+- Firebeetle 2 ESP32-E - https://www.dfrobot.com/product-2231.html
+- Buck converter - https://amzn.to/4p2BexV
+- Waveshare BME280 environmental sensor - https://amzn.to/3QGxQcd
+- ElectroCookie Prototype PCB Solderable Breadboard - https://amzn.to/49gtHXi
+- Waveshare SN65HVD230 CAN Board - https://amzn.to/4oUsmKr
   
 Here is a link to the SensESP documentation: https://signalk.org/SensESP/pages/getting_started/
 And here is a link to the SensESP project template that you would need, before replacing the main.cpp and platform.io from my repository: https://github.com/SensESP/SensESP-project-template
